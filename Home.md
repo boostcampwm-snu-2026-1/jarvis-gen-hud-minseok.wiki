@@ -1,27 +1,31 @@
 # jarvis-gen-hud Wiki
 
-> **아이언맨의 자비스를 진짜로 현실에 만들어보는 프로젝트.**
-> 음성으로 대화하고, 작업 맥락에 맞는 UI(HUD)를 그 자리에서 생성해내는 엔지니어용 자비스.
-> 부스트캠프 SNU 2026 · 프론트엔드 기말 프로젝트 (3주, 배포 가능한 개인 프로젝트)
+> 아이언맨의 자비스를 현실에 만드는 React 프론트엔드 프로젝트.
+> 핵심 평가 대상은 작업 맥락에 맞는 UI를 실시간 생성하는 **Generative HUD**다.
 
-## 이 위키에는
-- **[[프로젝트 기획서]]** — 서비스 주제·핵심 기능 / 기술 스택 + 선택 이유 / 화면 흐름 초안
-- **[[Agent Workflow]]** — 작업 쪼개기 기준 · AI 프롬프트 패턴 · 내가 검증할 체크포인트
+## Core Docs
+- **[[프로젝트 기획서]]** — 서비스 주제, 핵심 기능, 기술 스택, 화면 흐름
+- **[[Jarvis Handoff|Jarvis-Handoff]]** — 설계 배경과 핵심 의사결정 맥락
+- **[[Agent Workflow]]** — 에이전트 작업 단위, 프롬프트 패턴, 검증 체크포인트
+- **[[Tasks]]** — 로드맵 기반 task/issue 정리
+- **[[Design System|Design-System]]** — Generative HUD가 사용할 디자인 토큰과 허용 프리미티브
+- **[[M0 Runbook|M0-Runbook]]** — de-risk spike 실행/검증 기록
 - **[[회고 1주차]]** — 1주차 KPT 회고
 
-## 한눈에
-- **핵심(평가 대상):** LLM이 제약 JSX를 실시간 생성해 샌드박스에 렌더하는 **Generative HUD (React)**
-- **위임 스택:** 두뇌=Hermes Agent(OpenAI 호환 API), 음성=faster-whisper+Qwen(로컬)+ElevenLabs, 라우팅=음성 로컬·화면 클라우드
-- **배포:** 집 워크스테이션 서버 + 노트북 브라우저 접속 (포트포워딩+DDNS+Caddy)
+## Build Briefs
+- **[[M1 App Shell|Brief-M1-App-Shell]]** — React 앱 셸 + Hermes SSE 스트리밍
+- **[[M2 Design System|Brief-M2-Design-System]]** — HUD 토큰 + 프리미티브 + gallery
+- **[[M3 Generative HUD|Brief-M3-Generative-HUD]]** — 제약 JSX 생성, 샌드박스, 자기치유
+- **[[M5 Hybrid Voice Routing|Brief-M5-Hybrid-Voice-Routing]]** — 로컬 음성 즉답 + HUD 병렬 라우팅
 
-## 주차별 목표
-| 주차 | 목표 |
-|---|---|
-| 1주차 | 기획 완성 + Agent workflow 흐름 초안 ✅ |
-| 2주차 | 앱 셸 + 스트리밍 대화 + generative HUD 코어 |
-| 3주차 | HUD 발명 + 음성 파이프라인 + 배포·데모 |
+## Decisions
+- **[[ADR 0001 Framework Hermes|ADR-0001-Framework-Hermes]]**
+- **[[ADR 0002 Hermes Feasibility|ADR-0002-Hermes-Feasibility]]**
+- **[[ADR 0003 Hermes Config Changes|ADR-0003-Hermes-Config-Changes]]**
 
-## 링크
-- 코드/README → [repo](https://github.com/boostcampwm-snu-2026-1/jarvis-gen-hud-minseok)
-- 설계 배경 원문 → `jarvis_handoff.md` (repo)
-- 2주 로드맵(M0–M6) → Cowork 라이브 아티팩트
+## Current Shape
+- **0부터 짓는 범위:** Generative HUD
+- **두뇌:** Hermes Agent의 OpenAI 호환 `/v1/chat/completions`
+- **프론트:** React + Vite + TypeScript
+- **HUD 원칙:** LLM은 orchestration, 수치/계산은 deterministic 코드/도구
+- **보안 원칙:** API key는 프론트/커밋에 노출하지 않고, dev Vite/Caddy 프록시가 서버 측에서 주입
