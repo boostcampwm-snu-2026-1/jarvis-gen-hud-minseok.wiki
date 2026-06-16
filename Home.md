@@ -11,6 +11,8 @@
 - **[[Design System|Design-System]]** — Generative HUD가 사용할 디자인 토큰과 허용 프리미티브
 - **[[M0 Runbook|M0-Runbook]]** — de-risk spike 실행/검증 기록
 - **[[회고 1주차]]** — 1주차 KPT 회고
+- **[[회고 2주차]]** — 2주차 KPT 회고
+- **[[회고 3주차]]** — 3주차 KPT 회고
 
 ## Build Briefs
 - **[[M1 App Shell|Brief-M1-App-Shell]]** — React 앱 셸 + Hermes SSE 스트리밍
@@ -25,7 +27,7 @@
 
 ## Current Shape
 - **0부터 짓는 범위:** Generative HUD
-- **두뇌:** Hermes Agent의 OpenAI 호환 `/v1/chat/completions`
+- **두뇌:** Hermes Agent의 OpenAI 호환 `/v1/responses`
 - **프론트:** React + Vite + TypeScript
 - **HUD 원칙:** LLM은 orchestration, 수치/계산은 deterministic 코드/도구
 - **보안 원칙:** API key는 프론트/커밋에 노출하지 않고, dev Vite/Caddy 프록시가 서버 측에서 주입

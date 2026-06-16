@@ -8,6 +8,7 @@
 - **다크 홀로그램 미감.** 근-검정 배경 + 청록 홀로그램 accent + **파랑(안정) ↔ 빨강(경고)** 상태축.
 - **엔지니어링 readout 톤.** 수치·데이터는 mono. 장식보다 정보 밀도.
 - **데이터는 props로 들어온다.** 컴포넌트는 표현만; 계산·수치는 deterministic 코드가 채운다(LLM이 숫자 지어내지 않음).
+- **색 의미축 보호 (중요).** 상태색(`stable/info/caution/critical`)은 **의미 전용**이다. 시각적 풍부함(heat·다중 시리즈)은 상태색을 **절대 재사용하지 않고** 비의미 팔레트(`--seq-*` 크기·강도, `--cat-*` 카테고리)로만 표현한다. 예: "값이 큼"인 빨강 막대는 `--seq-*`(heat)이지 `--state-critical`(경고)이 아니다. 상태는 오직 `state` prop으로만 들어온다.
 
 ---
 
@@ -42,6 +43,13 @@
   --state-caution-bg:  rgba(245,158,11,.14);
   --state-critical-bg: rgba(239,68,68,.14);
 
+  /* ── NON-semantic richness palettes (상태색 재사용 금지) ── */
+  /* sequential / heat: 크기·강도(쿨→웜). heat 막대·밀도 색 전용. */
+  --seq-0:#22d3ee; --seq-1:#5eead4; --seq-2:#a3e635; --seq-3:#fbbf24; --seq-4:#fb7185;
+  /* categorical: 다중 시리즈/카테고리(청록·인디고·민트·바이올렛·앰버·핑크·스카이·라임). */
+  --cat-0:#22d3ee; --cat-1:#818cf8; --cat-2:#34d399; --cat-3:#c084fc;
+  --cat-4:#fbbf24; --cat-5:#f472b6; --cat-6:#38bdf8; --cat-7:#a3e635;
+
   /* ── typography ── */
   --font-ui:   -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -64,7 +72,7 @@
 }
 ```
 
-규칙: 컴포넌트는 위 변수만 참조한다. 새 색/하드코딩 hex 금지(상태는 `state` prop으로만).
+규칙: 컴포넌트는 위 변수만 참조한다. 새 색/하드코딩 hex 금지(상태는 `state` prop으로만). 풍부함(heat·다중 시리즈)은 `--seq-*`/`--cat-*`로만 — 상태색과 별개 축이다.
 
 ---
 
@@ -76,6 +84,15 @@ type State = "stable" | "info" | "caution" | "critical";
 // stable=파랑(안정), info=청록(정보), caution=주황(주의), critical=빨강(경고/실패)
 type Size = "sm" | "md" | "lg";
 ```
+
+### 비의미 색축 (richness — ≠ state)
+다중 시리즈·heat 등 "풍부함"은 상태색을 **재사용하지 않는다**(의미 혼선 방지).
+- `--seq-0..4` — sequential/heat 램프(크기·강도; 쿨→웜). heat 막대·밀도 색 전용.
+- `--cat-0..7` — categorical(시리즈/카테고리 구분; 청록 외 ≥6 휴).
+
+규칙: "값 큼"(heat 막대 등)=`--seq-*`, 다중 시리즈/카테고리=`--cat-*`, 상태(경고/안정)=`state` prop. **셋은 독립 축**이며 서로 침범하지 않는다. PieChart/Chart heat 등은 `state`가 없을 때만 비의미 팔레트를 쓰고, `state`가 주어지면 의미색을 따른다.
+
+> 동일 수치를 `Stat`과 `KeyValue`로 **중복 표기하지 말 것**(한 곳에서만). 한 HUD = 2–4 프리미티브, 그래픽 우선.
 
 ---
 
@@ -132,9 +149,9 @@ interface StatProps { label: string; value: string | number; unit?: string; delt
 
 ### Steps — 순서 단계 진행 (빌드 상태 데모 핵심)
 ```ts
-type StepStatus = "done" | "active" | "pending" | "failed";
+type StepStatus = "done" | "active" | "pending" | "failed" | "caution";
 interface StepsProps { steps: { name: string; status: StepStatus }[]; }
-// failed → critical 색, active → accent, done → stable, pending → dim
+// failed → critical 색, active → accent, done → stable, caution → 주의(partial), pending → dim
 ```
 
 ### Chart — 작은 데이터 차트 (데이터 in, 표현만)
@@ -149,6 +166,36 @@ interface ChartProps {
 ### Waveform — 신호/파형 (엔지니어링 archetype)
 ```ts
 interface WaveformProps { samples: number[]; label?: string; state?: State; }
+```
+
+### RadialMeter — 동심 레이더 KPI (단일 핵심 수치 + 맥락)
+```ts
+interface RadialMeterProps { value: number; max?: number; label?: string; unit?: string; state?: State; }
+// 중앙 readout=value, 링 채움=value/max. "47 INCIDENTS" 같은 헤드라인 KPI. 손 SVG.
+```
+
+### Sparkline — 인라인 미니 트렌드 (축·마커 없음)
+```ts
+interface SparklineProps { samples: number[]; label?: string; state?: State; }
+// 스탯 행/타일 옆 작은 추세. Waveform의 chrome 제거판. samples는 data.*에서.
+```
+
+### RadialBreakdown — 허브 둘레 카테고리 스포크 (+ 중앙 합계)
+```ts
+interface RadialBreakdownProps {
+  items: { label: string; value: number; state?: State }[];
+  label?: string; unit?: string; state?: State;
+}
+// 카테고리별 값 분해(ATT&CK 룩). 스포크 길이=값, 색은 state면 의미색·없으면 --cat-*, 중앙=total.
+```
+
+### PieChart — 도넛 카테고리 분해 (+ 중앙 합계)
+```ts
+interface PieChartProps {
+  slices: { label: string; value: number; state?: State }[]; // data 별칭 허용
+  label?: string; state?: State;
+}
+// 도넛 분해. 슬라이스 색은 state면 의미색·없으면 --cat-*, 중앙=total.
 ```
 
 ### Alert — 메시지
@@ -170,6 +217,13 @@ interface KeyValueProps { items: { k: string; v: string }[]; }   // 라벨-값 �
 - 수치·시리즈 데이터는 props로 받는다(LLM이 계산하지 않음).
 - 한 HUD = 최상위 `Panel` 1개 또는 `Panel` 그리드.
 - 표현할 수 없는 작업이면 `Alert severity="info"`로 솔직히 표시.
+
+### 5.1 Anti-plain (절제된 생성 — 풍부함이 잡탕/표가 되지 않게)
+- **텍스트 리스트(`Steps`/`KeyValue`)만으로 HUD를 채우지 말 것** — 최소 1개 graphic/지표 프리미티브를 lead로. (검증기가 text-list-only를 거부)
+- **같은 데이터를 여러 프리미티브로 중복 표시 금지** — 한 리스트를 `Steps`+`Chart`+`KeyValue`로 3중복 ✗. 리스트 1개(상태색 `Steps`+설명) + 요약 그래픽 1개.
+- **ordinal/순서를 `Chart`·`Waveform`으로 그리지 말 것** — 단계 번호·목록 순번은 정량 시리즈가 아니다(무의미한 평평한 라인). 진행은 `RadialMeter`/`Stat`("7/9"), 상태 분포는 `RadialBreakdown`.
+- 상태가 있는 리스트 항목엔 **항목별 `status`를 부여**(done/active/caution=partial/pending/failed) — 단색 방지. 항목 detail은 `Steps`의 `description`에(병렬 `KeyValue` 중복 ✗).
+- **process/pipeline 아키타입:** 상태색 `Steps`(설명 포함) + 요약 `RadialMeter`/`Stat`.
 
 ## 6. M3 연결
 - 이 카탈로그가 **react-live/Sandpack 스코프**로 그대로 주입된다(허용 컴포넌트 = 이 목록).
