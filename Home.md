@@ -18,12 +18,17 @@
 - **[[M1 App Shell|Brief-M1-App-Shell]]** — React 앱 셸 + Hermes SSE 스트리밍
 - **[[M2 Design System|Brief-M2-Design-System]]** — HUD 토큰 + 프리미티브 + gallery
 - **[[M3 Generative HUD|Brief-M3-Generative-HUD]]** — 제약 JSX 생성, 샌드박스, 자기치유
+- **[[M4 HUD Invention|Brief-M4-HUD-Invention]]** — 본 적 없는 작업의 HUD 발명 (envelope, label-only 거부)
+- **[[M4b Session Continuity|Brief-M4b-Session-Continuity]]** — 세션 연속성 (/v1/responses 전환·대화 영속)
+- **[[M4c Single Self|Brief-M4c-Single-Self]]** — 단일 자아 (단일 envelope 턴 스트리밍)
 - **[[M5 Hybrid Voice Routing|Brief-M5-Hybrid-Voice-Routing]]** — 로컬 음성 즉답 + HUD 병렬 라우팅
+- **[[M5a Live HUD Orchestrator|Brief-M5a-Live-HUD-Orchestrator]]** — 라이브 HUD 채널 (오케스트레이터·WS 푸시)
 
 ## Decisions
 - **[[ADR 0001 Framework Hermes|ADR-0001-Framework-Hermes]]**
 - **[[ADR 0002 Hermes Feasibility|ADR-0002-Hermes-Feasibility]]**
 - **[[ADR 0003 Hermes Config Changes|ADR-0003-Hermes-Config-Changes]]**
+- **[[ADR 0005 Dynamic Live Sources|ADR-0005-Dynamic-Live-Sources]]**
 
 ## Current Shape
 - **0부터 짓는 범위:** Generative HUD
